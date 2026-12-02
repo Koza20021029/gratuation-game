@@ -3,7 +3,7 @@
 
 /* While the new lobby is up it replaces these: the original lobby underneath, the page's own
    language and music buttons, and the custom cursor. */
-body.newui #lobby { visibility: hidden; }
+body.newui #lobby { visibility: hidden; overflow: clip; }   /* clip: its hidden English title is wider than a small phone and would widen the page */
 body.newui #game { visibility: hidden; }
 body.game2-on { overflow: hidden; }
 body.lobby2-on #lang-btn, body.game2-on #lang-btn,

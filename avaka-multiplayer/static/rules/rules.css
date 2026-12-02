@@ -182,6 +182,13 @@ button { font: inherit; color: inherit; }
 .tbl tbody tr:last-child > * { border-bottom: 0; }
 .tbl tbody th { font-weight: 700; white-space: nowrap; }
 .tbl td:not(:last-child) { white-space: nowrap; }
+.tbl td[lang="zh-Hant"]:nth-child(2):nth-last-child(2) { white-space: normal; }
+/* on a phone the role and path tables fit the screen: headers and the Chinese text column wrap, padding tightens */
+@media (max-width: 600px) {
+  .tbl th, .tbl td { padding: 0.55rem 0.45rem; }
+  .tbl thead th, .tbl tbody th { white-space: normal; }
+  .tbl td[lang="zh-Hant"]:nth-last-child(2) { white-space: normal; min-width: 7.5em; }
+}   /* a two-column table (the three places): its Chinese text column sits before a hidden English twin, so it is not :last-child and would not wrap on a phone */
 .tbl .num { font-family: var(--latin); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tbl small { display: block; color: var(--fibre-mute); font-size: 0.82rem; }
 
@@ -480,6 +487,8 @@ body:not(.cover) > main { position: relative; z-index: 1; }
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rope) 40%, transparent) 30%, color-mix(in srgb, var(--leaf-deep) 45%, transparent) 70%, transparent); }
 .chapter::after { content: ''; position: absolute; left: 50%; top: -5rem; width: min(80vw, 900px); height: 10rem; transform: translateX(-50%); pointer-events: none; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(182, 226, 104, 0.045), transparent); }
+/* while the page is full width, the chapter line stops at the screen edge (−6vw ran past it and let a phone scroll sideways) */
+@media (max-width: 1320px) { .chapter::before { left: calc(-1 * clamp(1rem, 4vw, 2.5rem)); right: calc(-1 * clamp(1rem, 4vw, 2.5rem)); } }
 :root[data-theme=light] .chapter::after { background: radial-gradient(closest-side, rgba(255, 252, 238, 0.55), transparent); }
 
 /* ── the entrance: letters that move with the hand, a light that runs through them ── */

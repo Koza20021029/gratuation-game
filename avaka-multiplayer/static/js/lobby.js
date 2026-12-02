@@ -367,7 +367,7 @@ const LOBBY_HTML = `
     strip: '劃痕撕絲：用小刀在葉鞘上劃開，把纖維一絲絲撕出來。',
     dry: '曝曬乾燥：掛在太陽下曬，文獻記 Avaka 約五天，田野裡夏天約一天、冬天約兩天；潮濕會爛，太乾會脆。',
     twist: '理線撚繩：把曬乾的纖維理順，兩股互相搓撚成繩。',
-    caulk: '填縫完工：把纖維塞進船板之間的縫，遇水膨脹，船就不漏。'
+    caulk: '填縫完工：把 varok 的棉絮塞進船板之間的縫，再用 Avaka 纖維壓緊，船就不漏水。'
   };
   const ORDER = ['cut', 'rub', 'strip', 'dry', 'twist', 'caulk'];
   const says = $('step-says'), stepBtns = [...root.querySelectorAll('#steps button')];
@@ -699,7 +699,7 @@ const LOBBY_HTML = `
   socket.on('disconnect', () => setTimeout(showWaking, 2500));
   socket.on('connect', () => { if (wakingShown) formMsg(''); });
   let heldError = '';
-  socket.on('error', err => { if (!err || !err.msg) return; heldError = err.msg; if (visible) { formMsg(heldError); heldError = ''; } });
+  socket.on('error', err => { if (!err || !err.msg) return; heldError = typeof serverMsgFor === 'function' ? serverMsgFor(err.msg, lang) : err.msg; if (visible) { formMsg(heldError); heldError = ''; } });
   addEventListener('resize', () => { if (!$('waiting').hidden) sizeRope(); });
 
   // ───────── two languages ─────────
@@ -709,7 +709,7 @@ const LOBBY_HTML = `
     strip: 'Score and strip: slit the sheath with a small knife and pull the fibre out thread by thread.',
     dry: 'Dry in the sun: about five days for Avaka in the literature, a day in summer or two in winter in the field. Damp makes it rot; too dry and it turns brittle.',
     twist: 'Comb and twist: straighten the dry fibre and twist two strands round each other into rope.',
-    caulk: 'Caulk: press the fibre into the seam between the planks. It swells in water and the boat stays tight.'
+    caulk: 'Caulk: pack varok root floss into the seams between the planks and press it down with Avaka fibre, so the boat does not leak.'
   };
   const TEXT = {
     zh: {

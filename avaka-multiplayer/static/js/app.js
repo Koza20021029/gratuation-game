@@ -215,7 +215,7 @@ const AVATAR_ROLE_LABELS = {
 const endingTranslations = {
     "【傳承之靈】活著的拼板舟": {
         title: "【Spirit of Heritage】The Living Plank Boat",
-        text: "This boat is alive. Not merely as a metaphor, but truly living. You spent a whole year walking the same mountain paths as your ancestors. Your body remembers which tree to bypass when gathering, and which direction to twine the Avaka fibers so they won't snap. These actions might not be written down in books, but they are stored in the physical memory of the tribe, waiting to be awakened.<br><br>Later, scientific data confirmed that Avaka fibers expand when they absorb water. You suddenly realize that the elders' saying about 'letting the boat breathe' is not just imagination, but true shipbuilding science. When seawater seeps into the seams and the fibers swell, the boat actually becomes tighter and sturdier. It can be dismantled, repaired, and replaced piece by piece to set sail once more.<br><br>The memories you thought were broken were actually just waiting quietly for someone willing to inherit them.<br><br>And this boat will continue to sail, carrying the words spoken by the elders, and the memories you have reclaimed."
+        text: "This boat is alive. Not merely as a metaphor, but truly living. You spent a whole year walking the same mountain paths as your ancestors. Your body remembers which tree to bypass when gathering, and which direction to twine the Avaka fibers so they won't snap. These actions might not be written down in books, but they are stored in the physical memory of the tribe, waiting to be awakened.<br><br>Later, you come across a guess: the fibre packed into the seams may swell once it soaks up seawater. You begin to wonder whether the elders' saying about 'letting the boat breathe' is more than imagination, and is shipbuilding knowledge. If so, when seawater seeps into the seams and the fibre swells, the boat only grows tighter. It can be dismantled, repaired, and replaced piece by piece to set sail once more.<br><br>The memories you thought were broken were actually just waiting quietly for someone willing to inherit them.<br><br>And this boat will continue to sail, carrying the words spoken by the elders, and the memories you have reclaimed."
     },
     "【協商之光】時代的橋樑": {
         title: "【Light of Negotiation】Bridge of the Era",
@@ -2044,6 +2044,74 @@ socket.on('chat_broadcast', (data) => {
 });
 
 
+// The server writes its refusals in Chinese. An English player sees them through this table
+// (exact sentences first, then the ones that carry a name or a number). Anything not listed shows as sent.
+const SERVER_MSG_EN = {
+    'AP 不足': 'Not enough AP.',
+    'AP 不足，無法選這個選項': 'Not enough AP for this choice.',
+    '上一工序剛完成，必須間隔至少 1 個月讓材料熟化後再繼續！': 'You just finished the last step. Wait until next month before the next one.',
+    '上一道工序剛完成，纖維需晾放至少 1 個月才能到商店加工！': 'You just finished the last step. The fibre must rest a month before the store can process it.',
+    '你已經在這裡了': 'You are already here.',
+    '你沒有材料可以分享': 'You have no material to share.',
+    '你沒有足夠的材料可以贈與': 'You do not have enough material to give.',
+    '你的船已經完工了！接下來可以砍伐備料、補種、巡山、贈送材料、指導、幫忙其他人，或為部落的船出力。': 'Your boat is finished. You can still cut material, replant, walk the hill, give material, guide, help others, or work on the community boat.',
+    '劃痕撕絲需要 1 份材料': 'Scoring and stripping needs 1 material.',
+    '名字不能是空的（也不能只有符號）': 'Your name cannot be empty (or only symbols).',
+    '在商店完工需要至少 2 份材料！': 'Finishing at the store needs at least 2 materials.',
+    '填縫完工需要 1 份材料': 'Caulking needs 1 material.',
+    '填縫完工需要 8 KP': 'Caulking needs 8 KP.',
+    '巡山必須在山林': 'You walk the hill in the forest.',
+    '必須和還在造船的耆老在同一個地點，才能幫忙': 'You must be in the same place as an Elder who is still building.',
+    '必須在同一地點才能搭把手': 'You must be in the same place to lend a hand.',
+    '必須在同一地點才能贈與': 'You must be in the same place to give.',
+    '必須在商店': 'You must be at the store.',
+    '必須至少在山林完成三道工序（砍伐→軟化→撕絲），才能到商店完工！': 'Finish the three forest steps first (cut, soften, strip) before finishing at the store.',
+    '懸掛摩擦軟化需要 1 份材料': 'Softening needs 1 material.',
+    '房間裡沒有中生代可以請益': 'There is no Middle Generation player to ask.',
+    '找不到指導對象': 'There is nobody to guide.',
+    '找不到該房間序號，請確認代碼是否正確': 'No room with that code. Check the four characters.',
+    '曝曬乾燥、撚繩理線與填縫完工工序必須在灘頭工作室執行！': 'Drying, twisting and caulking are done at the shore workshop.',
+    '曝曬乾燥需要 1 份材料': 'Drying needs 1 material.',
+    '植株砍伐、纖維軟化與撕絲工序必須在山林中執行！': 'Cutting, softening and stripping are done in the forest.',
+    '機器加工天然纖維需要 5 KP：要先懂傳統作法，才知道怎麼用機器轉化它。': 'Machine processing needs 5 KP: you must know the traditional way before a machine can stand in for it.',
+    '現在沒有其他人可以分享': 'There is nobody else to share with right now.',
+    '理線撚繩需要 1 份材料': 'Twisting cord needs 1 material.',
+    '理線撚繩需要 3 KP（傳統搓撚技藝）': 'Twisting cord needs 3 KP (the traditional twisting skill).',
+    '禁忌之月：這個月不允許落成，任何方式都不能完工。': 'Taboo month: no boat may be finished this month, by any path.',
+    '禁忌之月：這是專門製作貝灰的月份，即便材料已齊備，現在也絕不能動工填縫！': 'Taboo month: this is the month for making shell lime. No caulking now, even with everything ready.',
+    '科學轉譯需要至少 2 KP 傳統知識基礎！': 'Scientific translation needs at least 2 KP.',
+    '纖維需在灘頭晾曬乾燥至少 1 個月！請等待下個月節氣成熟後再執行下一工序。': 'The fibre must dry at the shore for at least a month. Do the next step next month.',
+    '補種 Avaka 必須在山林': 'You replant Avaka in the forest.',
+    '要等自己的船完工，才有餘力為部落的船出力': 'Finish your own boat before working on the community boat.',
+    '該房間遊戲已經開始，無法中途加入': 'That room has already started. You cannot join midway.',
+    '身邊沒有人在聽。請文化復振青年或中生代先來到你所在的地點。': 'Nobody is here to listen. A Youth or Middle Generation player must come to where you are.',
+    '這個月已經巡過山了，下個月再來！': 'You already walked the hill this month.',
+    '這個月已經幫忙過長者了，下個月再來！': 'You already helped the Elder this month.',
+    '這個月已經補種過了，下個月再來！': 'You already replanted this month.',
+    '這個月已經講述過了，下個月再說！': 'You already told stories this month.',
+    '遊戲開始後就不能再加機器人了': 'Bots cannot be added once the year has started.',
+    '部落的船在灘頭工作室': 'The community boat is at the shore workshop.',
+    '部落的船已經完成了！': 'The community boat is already finished.',
+    '飛魚禁令：這個月禁止在山林工作！': 'Flying-fish ban: no work in the forest this month.',
+    '飛魚禁令：部落灘頭已舉行招魚祭，整個月門戶關閉。為了尊重魚靈，所有男人禁止在山林工作！': 'Flying-fish ban: the fish-calling rite has been held. Out of respect for the fish spirits, no work in the forest this month.',
+    '飛魚禁令：部落灘頭已舉行招魚祭，為了尊重魚靈，整個月份禁止進入山林！': 'Flying-fish ban: the fish-calling rite has been held. Out of respect for the fish spirits, nobody enters the forest this month.',
+    '飛魚終食祭：全部落都在參與祭儀，這個月無法在商店完工。': 'Last flying-fish meal: the whole village is at the rite, so the store cannot finish boats this month.'
+};
+const SERVER_MSG_EN_PATTERNS = [
+    [/^這個房間已經有 (\d+) 個人了.*$/, 'This room already has $1 players (the island can only show $1). Please open another room.'],
+    [/^一個房間最多 (\d+) 人$/, 'A room holds at most $1 players.'],
+    [/^你的 KP 已經不低於 (.+)，更深的知識要向耆老請益！$/, 'You already know as much as $1. Ask the Elder for deeper knowledge.'],
+    [/^(.+) 現在體力充足，還不需要幫忙$/, '$1 has enough AP and does not need help yet.'],
+    [/^(.+) 的船已經完工了$/, "$1's boat is already finished."],
+    [/^這個月已經有人幫 (.+) 了，等他做完這道工序再說$/, 'Someone already helped $1 this month. Wait until that step is done.']
+];
+function serverMsgFor(msg, lang) {
+    if (lang !== 'en' || typeof msg !== 'string') return msg;
+    if (SERVER_MSG_EN[msg]) return SERVER_MSG_EN[msg];
+    for (const [re, en] of SERVER_MSG_EN_PATTERNS) if (re.test(msg)) return msg.replace(re, en);
+    return msg;
+}
+
 function showToast(msg) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -2054,7 +2122,7 @@ function showToast(msg) {
     toast.style.boxShadow = '0 4px 15px rgba(0,0,0,0.3)';
     toast.style.fontWeight = 'bold';
     toast.style.transition = 'opacity 0.3s ease-out';
-    toast.textContent = msg;
+    toast.textContent = serverMsgFor(msg, currentLang);
     
     container.appendChild(toast);
     setTimeout(() => {
@@ -2835,7 +2903,7 @@ function kpReading(state, isEn) {
             else if (c8 < 0) says.push(isEn ? 'Never reached 8 KP, so could not caulk the traditional way.' : '一直沒到 8 KP，沒辦法用傳統方式填縫。');
         } else {
             const out = ties.filter(t => t[0] === p.name).length;
-            says.push(isEn ? `An Elder's line stays nearly flat: the knowledge flows out. Passed on ${out} times this year.` : `耆老的線幾乎是平的，因為知識是往外流：這一年傳出去 ${out} 次。`);
+            says.push(isEn ? `An Elder's line stays nearly flat: the knowledge flows out. Passed on ${out === 1 ? 'once' : out + ' times'} this year.` : `耆老的線幾乎是平的，因為知識是往外流：這一年傳出去 ${out} 次。`);
         }
         // the biggest month, and who it came from
         let best = 0, bm = 0;
@@ -2861,8 +2929,8 @@ function kpReading(state, isEn) {
     ties.forEach(t => { giver[t[0]] = (giver[t[0]] || 0) + 1; });
     const top = Object.entries(giver).sort((a, b) => b[1] - a[1])[0];
     const group = [];
-    group.push(isEn ? `Knowledge or help passed between people ${ties.length} times this year.` : `這一年，知識和幫忙在大家之間傳了 ${ties.length} 次。`);
-    if (top) group.push(isEn ? ` ${nm(top[0])} passed on the most (${top[1]} times);` : `傳出去最多的是 ${nm(top[0])}（${top[1]} 次），`);
+    group.push(isEn ? `Knowledge or help passed between people ${ties.length === 1 ? 'once' : ties.length + ' times'} this year.` : `這一年，知識和幫忙在大家之間傳了 ${ties.length} 次。`);
+    if (top) group.push(isEn ? ` ${nm(top[0])} passed on the most (${top[1] === 1 ? 'once' : top[1] + ' times'});` : `傳出去最多的是 ${nm(top[0])}（${top[1]} 次），`);
     if (learned && learned[1] > 0) group.push(isEn ? ` ${nm(learned[0])} learned the most (+${learned[1]} KP).` : `學到最多的是 ${nm(learned[0])}（+${learned[1]} KP）。`);
     group.push(isEn ? ` In the two months of waiting (2 and 10), the group gained ${wait} KP in all.` : `封山的二月和禁忌的十月，全組一共多了 ${wait} KP：等待的時間，有沒有拿來學？`);
     return `<ul class="yr-kp-read">${rows}</ul><p class="yr-kp-group">${group.join('')}</p>`;
@@ -2919,7 +2987,7 @@ function renderGameOver(state) {
             <li class="yr-person" style="--tone:${ROLE_TONE[p.role] || '#efe6cf'}">
                 <div class="yr-score"><b>${p.score}</b><span>${isEn ? 'points' : '分'}</span></div>
                 <div class="yr-body">
-                    <p class="yr-who"><b>${esc(p.name)}</b><span class="yr-role">${esc(getRoleName(p.role))}</span><span class="yr-path is-${pathKind(p)}">${esc(plainText(getPathBadge(p).label))}</span></p>
+                    <p class="yr-who"><b>${esc(avakaName(p.name, currentLang))}</b><span class="yr-role">${esc(getRoleName(p.role))}</span><span class="yr-path is-${pathKind(p)}">${esc(plainText(getPathBadge(p).label))}</span></p>
                     <h3 class="yr-ending${p.finished ? '' : ' is-broken'}">${esc(plainText(title))}</h3>
                     ${ending && ending.text ? `<div class="yr-story">${ending.text}</div>` : ''}
                     ${sources ? `<div class="yr-sources"><p>${isEn ? 'Where the points came from' : '分數從哪裡來'}</p><ul>${sources}</ul></div>` : ''}

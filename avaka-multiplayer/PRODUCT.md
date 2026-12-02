@@ -31,7 +31,7 @@ The only game built from field research on Avaka fibre processing in Lanyu: its 
 
 - Rules source of truth: `../遊戲規則與邏輯.md`; the game server is the final judge of rules.
 - Rules site has two parts (Koza, 2026-10-19): 玩家規則 for students, and 課堂版 for teachers (the old 情境腳本 folded in, rewritten to match the lesson plan). The walking-tour (走讀) version and everything about physical cards are dropped.
-- Tao terms are settled: ① ipana'ape, ③ chingdasan, ⑤ 撚線 oviden, ⑥ Mamaruk／tumbek su varok; kolili means rope; varok is 蘭嶼花椒. Use 「撚」, never 「捻」.
+- Tao terms are settled: ① ipana'ape, ③ chingdasan, ⑤ 撚線 oviden, ⑥ 填縫 varokan; kolili means rope; varok is 蘭嶼花椒. Use 「撚」, never 「捻」.
 - Ethnic name is written 雅美／達悟族.
 
 ## Brand Commitments

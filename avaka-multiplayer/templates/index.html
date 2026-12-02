@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Avaka：島嶼的維度</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Noto+Serif+TC:wght@100..900&family=Noto+Sans+TC:wght@400;500;700&family=Gloock&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
@@ -14,7 +15,7 @@
       // keep the page dark until the new screens are built, so the old ones never flash; never longer than 4 s
       document.documentElement.classList.add('nu-boot'); setTimeout(function () { document.documentElement.classList.remove('nu-boot'); }, 4000);
     </script>
-    <link rel="stylesheet" href="css/newui.css?v=20261126_2">
+    <link rel="stylesheet" href="css/newui.css?v=20261203_1">
 </head>
 <body>
     <div id="toast-container" style="position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px;"></div>
@@ -614,7 +615,7 @@
                             <button class="btn action-btn move-btn">移動至此 (1 AP)</button>
                             <button class="btn action-btn craft-btn" data-step="dry" title="將提取之 Avaka 纖維懸掛於戶外曬魚竿等通風且日照充足之處。依據當地季風與氣候條件，通常需持續曝曬約五日。此程序旨在促使纖維內部水分完全蒸發，引導物質之物理特性發生轉變，提高纖維之拉力強度並發揮防腐性能，以利後續長期保存與加工。">④ 脫水曝曬乾燥 (3 AP | 需 1 材料 + 跨月乾燥)</button>
                             <button class="btn action-btn craft-btn" data-step="twine" title="纖維經充分乾燥後，依其最終之技術使用情境，採取兩種不同之加工方式：&#10;1. 編織與織布用途（panoazain）：不使用機械紡車，完全透過人工將纖維末端與前端以細緻之手結技術（umu，即績線）相銜接，延展為不間斷之連續紗線。&#10;2. 造舟與航海繩索用途（kolili／繫船繩）：操作者採用身體摩擦法（大腿搓撚法），將數股乾燥之 Avaka 纖維平鋪於大腿表面，以手掌施力快速向前、向後來回滾動，使多股纖維在摩擦力作用下緊密絞合，撚製成具高抗拉強度、耐海水腐蝕之編結繩索。">⑤ 理線撚繩 oviden (3 AP | 需 3 KP + 1 材料 + 跨月)</button>
-                            <button class="btn action-btn craft-btn" data-step="caulk" title="此工序為拼板舟建造中關鍵之結構緊固與防水工程：&#10;1. 在拼接相鄰船板時，工匠首先於榫孔內插入以小葉桑（pasek）等硬質木材製成之木釘。&#10;2. 隨後，將蘭嶼花椒（varok）根部呈棉絮狀之柔軟纖維填塞於船板接縫處。&#10;3. 接著，使用乾燥之 Avaka 纖維，以「S型」路徑交替纏繞木釘，並向下施力壓緊 varok 根部之棉絮纖維，使填縫材料在縫隙中定位並壓實。&#10;4. 當上方船板拼合且木舟下水後，內部之 varok 纖維因吸水而膨脹，發揮阻絕滲水之功能；而外部之 Avaka 則因其高抗拉強度鎖定木釘與船板接縫，提供船體橫向之結構緊固力，防止船體在海洋波浪張力下解體。">⑥ 填縫完工 varokan (3 AP | 需 8 KP + 1 材料 + 跨月)</button>
+                            <button class="btn action-btn craft-btn" data-step="caulk" title="此工序為拼板舟建造中關鍵之結構緊固與防水工程：&#10;1. 在拼接相鄰船板時，工匠首先於榫孔內插入以小葉桑（pasek）等硬質木材製成之木釘。&#10;2. 隨後，將蘭嶼花椒（varok）根部呈棉絮狀之柔軟纖維填塞於船板接縫處。&#10;3. 接著，使用乾燥之 Avaka 纖維，以「S型」路徑交替纏繞木釘，並向下施力壓緊 varok 根部之棉絮纖維，使填縫材料在縫隙中定位並壓實。&#10;4. 當上方船板拼合且木舟下水後，內部之 varok 纖維可能因吸水而膨脹（本研究推測），發揮阻絕滲水之功能；而外部之 Avaka 則因其高抗拉強度鎖定木釘與船板接縫，提供船體橫向之結構緊固力，防止船體在海洋波浪張力下解體。">⑥ 填縫完工 varokan (3 AP | 需 8 KP + 1 材料 + 跨月)</button>
                         </div>
                     </div>
 
@@ -795,9 +796,9 @@
     <script src="js/prismatic-burst.js?v=20261013_1"></script>
     <script src="js/pixel-card.js?v=20261013_1"></script>
     <script src="js/months.js?v=20261126_1"></script>
-    <script src="js/app.js?v=20261126_3"></script>
+    <script src="js/app.js?v=20261203_1"></script>
     <script src="js/qr.js?v=20261121_1"></script>
-    <script src="js/lobby.js?v=20261126_2"></script>
+    <script src="js/lobby.js?v=20261203_1"></script>
     <script src="js/game-ui.js?v=20261126_2"></script>
     <script src="js/year-end.js?v=20261124_1"></script>
     <script>
