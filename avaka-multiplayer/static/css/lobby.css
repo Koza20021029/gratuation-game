@@ -299,3 +299,13 @@ button.btn:active { transform: translate(var(--tx, 0px), calc(var(--ty, 0px) + 1
 .bot-out:hover { color: var(--warn, #e59a78); }
 /* phones: the three switches stay at the top of the page and scroll away with it, instead of sitting over the form */
 @media (max-width: 980px) { .tools { position: absolute; } }
+
+/* ── the trailer, played over the lobby ── */
+.trailer { width: min(96vw, 1100px); max-width: none; max-height: 96vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--night); color: var(--fibre); overflow: hidden; }
+.trailer::backdrop { background: rgba(5, 10, 7, 0.86); }
+.trailer-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.9rem 0.7rem 1.1rem; border-bottom: 1px solid var(--line); }
+.trailer-bar p { margin: 0; font-family: var(--serif-tc); font-size: 1rem; }
+.trailer-x { all: unset; cursor: pointer; padding: 0.45rem 0.9rem; min-height: 28px; border: 1px solid var(--line); border-radius: 8px; color: var(--fibre); font-size: 0.9rem; }
+.trailer-x:hover, .trailer-x:focus-visible { border-color: var(--fibre); }
+.trailer video { display: block; width: 100%; max-height: calc(96vh - 3.4rem); background: #000; }
+@media (max-width: 520px) { .foot #trailer-link { grid-column: 1 / -1; } }

@@ -113,6 +113,7 @@ const LOBBY_HTML = `
     <div class="foot">
       <a href="/rules/player.html" id="rules-link" target="_blank" rel="noopener">先看遊戲規則與流程</a>
       <a href="/island" id="island-link">探索 Avaka 島</a>
+      <a href="assets/trailer_rope_720.mp4" id="trailer-link" target="_blank" rel="noopener">看前導片〈繩子的另一端〉</a>
       <span class="lang"><button type="button" data-lang="zh" aria-pressed="true">中文</button> · <button type="button" data-lang="en" aria-pressed="false">EN</button></span>
     </div>
    </div>
@@ -142,6 +143,10 @@ const LOBBY_HTML = `
    </div>
   </section>
 </div>
+<dialog class="trailer" id="trailer" aria-labelledby="trailer-title">
+  <div class="trailer-bar"><p id="trailer-title">前導片〈繩子的另一端〉</p><button type="button" class="trailer-x" id="trailer-x">關閉</button></div>
+  <video id="trailer-video" controls playsinline preload="none" poster="assets/trailer_rope_poster.jpg"></video>
+</dialog>
 `;
 
 /* Avaka lobby: the new main screen.
@@ -157,7 +162,7 @@ const LOBBY_HTML = `
   const host = document.createElement('div');
   host.id = 'lobby2';
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = '<link rel="stylesheet" href="css/lobby.css?v=20261126_1">' + LOBBY_HTML;   // fixed markup defined below, no user input
+  root.innerHTML = '<link rel="stylesheet" href="css/lobby.css?v=20261204_1">' + LOBBY_HTML;   // fixed markup defined below, no user input
   document.body.appendChild(host);
   const old = id => document.getElementById(id);
 
@@ -690,6 +695,22 @@ const LOBBY_HTML = `
   $('rules-link').addEventListener('click', e => { e.currentTarget.href = '/rules/player.html?lang=' + (typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en' : 'zh'); });
   // the 3D island explorer opens in this same tab; its back button (or the browser's) brings you here again
   $('island-link').addEventListener('click', e => { e.currentTarget.href = '/island?lang=' + (typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en' : 'zh'); });
+  // the trailer plays over the lobby, so a room that is waiting stays connected. The file (37 MB) only
+  // starts to load when someone asks for it, and the lobby music steps aside while it plays.
+  const trailer = $('trailer'), trailerVid = $('trailer-video');
+  let musicWasOn = false;
+  const hushMusic = () => { if (bgm && trailer.open && !bgm.paused) { bgm.pause(); musicWasOn = true; } };
+  if (bgm) bgm.addEventListener('play', hushMusic);              // the page starts its music on the first click, which may be this one
+  $('trailer-link').addEventListener('click', e => {
+    if (typeof trailer.showModal !== 'function') return;          // no <dialog>: the link opens the video in a new tab
+    e.preventDefault();
+    if (!trailerVid.src) trailerVid.src = 'assets/trailer_rope_720.mp4';
+    trailer.showModal(); hushMusic();
+    trailerVid.play().catch(() => { /* the viewer presses play */ });
+  });
+  $('trailer-x').addEventListener('click', () => trailer.close());
+  trailer.addEventListener('click', e => { if (e.target === trailer) trailer.close(); });   // a click on the dark backdrop
+  trailer.addEventListener('close', () => { trailerVid.pause(); if (musicWasOn && bgm) { musicWasOn = false; bgm.play().catch(() => {}); } });
   // A refusal from the server (say, a room code that does not exist) usually lands while the avatar
   // creator is still up, so it is kept and shown as soon as this screen is back.
   // The host sleeps when nobody has visited for a while and can take a minute to wake. If the connection
@@ -720,7 +741,7 @@ const LOBBY_HTML = `
       name_elder: '資深工匠', aka_elder: '耆老', does_elder: '什麼都會，體力有限。把話傳下去的人。',
       name_youth: '文化復振青年', aka_youth: '', does_youth: '走得快、體力好，但一切要從開口問開始。',
       name_middle: '中生代', aka_middle: '中生代工匠', does_middle: '小時候看過老人家怎麼做，學得快，也傳得快。',
-      roomPh: '房間代碼（4 碼）', join: '加入房間', create: '自己開一間新的', rules: '先看遊戲規則與流程', island: '探索 Avaka 島',
+      roomPh: '房間代碼（4 碼）', join: '加入房間', create: '自己開一間新的', rules: '先看遊戲規則與流程', island: '探索 Avaka 島', trailer: '看前導片〈繩子的另一端〉', trailerTitle: '前導片〈繩子的另一端〉', trailerClose: '關閉',
       waitH2: '等大家到齊', waitSub: '把這四個字告訴同組的人。每個人是一股纖維，到齊了才撚得成繩。', copy: '複製', copied: '已複製',
       copyLink: '複製加入連結', shareSay: '同組的人用手機相機掃這個，就會帶著房號進來，不用自己打。', proj: '在投影幕上顯示這一組', shareLocal: '這是本機的網址，其他電腦和手機連不到。上課時請用正式網站開房。',
       botsSay: '人不到三個？可以補一位機器人同學，它會照規則自己玩：', botsFull: '房間已經 6 個人，不能再加了。', botOut: '移除',
@@ -741,7 +762,7 @@ const LOBBY_HTML = `
       name_elder: 'Elder', aka_elder: 'Senior artisan', does_elder: 'Knows it all, tires fast. Passes the word on.',
       name_youth: 'Youth', aka_youth: 'Reviving the craft', does_youth: 'Fast and strong, but it all starts with asking.',
       name_middle: 'Middle', aka_middle: 'Middle generation', does_middle: 'Watched the elders as a child. Learns fast, teaches fast.',
-      roomPh: 'Room code (4 characters)', join: 'Join room', create: 'Open a new room', rules: 'Read the rules first', island: 'Explore Avaka Island',
+      roomPh: 'Room code (4 characters)', join: 'Join room', create: 'Open a new room', rules: 'Read the rules first', island: 'Explore Avaka Island', trailer: 'Watch the trailer', trailerTitle: 'Trailer: 繩子的另一端 (subtitles in Chinese)', trailerClose: 'Close',
       waitH2: 'Waiting for everyone', waitSub: 'Give these four characters to your group. Each player is one strand; the rope is twisted when all are here.', copy: 'Copy', copied: 'Copied',
       copyLink: 'Copy join link', shareSay: 'Your group can scan this with a phone camera and arrive with the code already filled in.', proj: 'Show this group on the projector', shareLocal: 'This is a local address that other computers and phones cannot reach. In class, open the room on the public site.',
       botsSay: 'Fewer than three of you? Add a bot classmate; it plays by the same rules on its own:', botsFull: 'The room has 6 players, the most it can hold.', botOut: 'Remove',
@@ -760,7 +781,7 @@ const LOBBY_HTML = `
   function applyLang() {
     const set = (sel, k) => { const e = root.querySelector(sel); if (e) e.textContent = T(k); };
     set('.binomial', 'binomial'); set('.title-tc', 'titleTc'); set('.lede', 'lede'); set('#hint-text', 'hint'); set('#show-me', 'showMe');
-    set('#join h2', 'h2'); set('label[for=p-name]', 'nameLabel'); set('legend', 'roleLegend'); set('#b-join', 'join'); set('#b-create', 'create'); set('#rules-link', 'rules'); set('#island-link', 'island'); set('#step3', 'step3'); guide();
+    set('#join h2', 'h2'); set('label[for=p-name]', 'nameLabel'); set('legend', 'roleLegend'); set('#b-join', 'join'); set('#b-create', 'create'); set('#rules-link', 'rules'); set('#island-link', 'island'); set('#trailer-link', 'trailer'); set('#trailer-title', 'trailerTitle'); set('#trailer-x', 'trailerClose'); set('#step3', 'step3'); guide();
     set('#waiting h2', 'waitH2'); set('#waiting .sub', 'waitSub'); set('#b-copy', 'copy'); set('#b-start', 'start'); set('#b-back', 'back');
     set('#b-link', 'copyLink'); set('#share-say', 'shareSay'); set('#w-proj', 'proj'); set('#share-local', 'shareLocal');
     if (!fine) set('#hint-text', 'hintTouch');
