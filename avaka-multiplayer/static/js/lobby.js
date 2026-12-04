@@ -7,7 +7,7 @@ const LOBBY_HTML = `
 <p id="ghost-says" aria-live="polite"></p>
 
 <div class="tools" role="group" aria-label="聲音與畫面">
-  <button type="button" id="t-music" aria-pressed="false" aria-label="背景音樂" title="背景音樂">
+  <button type="button" id="t-music" aria-pressed="false" aria-label="背景音樂" title="背景音樂（以 Google 生成式 AI 製作）">
     <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
     <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>
   </button>
@@ -730,7 +730,7 @@ const LOBBY_HTML = `
       waking: '島正在醒來。伺服器久沒人來會睡著，最多要等一分鐘；連上後這行字會消失。',
       needName: '請先輸入名字。', needRole: '請先選一個角色。', needCode: '房間代碼是 4 個字。',
       plant: '<b>Avaka</b>（馬尼拉麻，<i>Musa textilis</i>）是芭蕉科的植物，長得像香蕉樹，高約 2.5 到 8 公尺。它叫「麻」，用的其實是葉鞘的纖維，強韌又耐海水。原產菲律賓，蘭嶼是它自然分布的北界之一。',
-      plantLabel: '這株馬尼拉麻是什麼', tMusic: '背景音樂', tSfx: '音效', tTheme: '白天／夜晚',
+      plantLabel: '這株馬尼拉麻是什麼', tMusic: '背景音樂', tMusicTip: '背景音樂（以 Google 生成式 AI 製作）', tSfx: '音效', tTheme: '白天／夜晚',
       demo1: '滑過去，纖維會被撥開', demo2: '按住拖曳，把它們撚成繩', demo3: '點一道工序，看纖維怎麼做'
     },
     en: {
@@ -751,7 +751,7 @@ const LOBBY_HTML = `
       waking: 'The island is waking up. The server sleeps when nobody visits and can take up to a minute; this line goes away once it is connected.',
       needName: 'Please enter your name first.', needRole: 'Please choose a role first.', needCode: 'A room code has 4 characters.',
       plant: '<b>Avaka</b> (Manila hemp, <i>Musa textilis</i>) belongs to the banana family and looks like a banana plant, 2.5 to 8 m tall. It is called hemp, but the fibre comes from its leaf sheaths: strong, and it stands up to seawater. It is native to the Philippines, and Lanyu is one of the northern limits of its natural range.',
-      plantLabel: 'What is this plant', tMusic: 'Music', tSfx: 'Sound effects', tTheme: 'Day / night',
+      plantLabel: 'What is this plant', tMusic: 'Music', tMusicTip: 'Music (made with Google generative AI)', tSfx: 'Sound effects', tTheme: 'Day / night',
       demo1: 'Sweep across and the fibres part', demo2: 'Press and drag to twist them into rope', demo3: 'Pick a step to see the fibres do it'
     }
   };
@@ -775,7 +775,7 @@ const LOBBY_HTML = `
     });
     note.innerHTML = T('plant');                                   // fixed text from the table above, never user input
     grow.setAttribute('aria-label', T('plantLabel'));
-    [['t-music', 'tMusic'], ['t-sfx', 'tSfx'], ['t-theme', 'tTheme']].forEach(([id, k]) => { $(id).title = T(k); $(id).setAttribute('aria-label', T(k)); });
+    [['t-music', 'tMusic'], ['t-sfx', 'tSfx'], ['t-theme', 'tTheme']].forEach(([id, k]) => { $(id).title = T(k + 'Tip') || T(k); $(id).setAttribute('aria-label', T(k)); });   // the music's tooltip also says where it came from
     root.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     says.textContent = mode === 'hang' ? T(fine ? 'idle' : 'idleTouch') : (lang === 'en' ? SAYS_EN : SAYS)[mode];
     root.querySelector('.title-tc').style.letterSpacing = lang === 'en' ? '0.02em' : '';
