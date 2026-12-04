@@ -1303,7 +1303,7 @@ try {
     $('#slist-title').textContent = t(D.ui.sea);
     $('#home span').textContent = t(D.ui.overview);
     $('#back span').textContent = t(D.ui.back); $('#back .short').textContent = t(D.ui.backShort); $('#back').setAttribute('aria-label', t(D.ui.back));
-    $('#back').href = withLang('/'); $('.brand .mark').href = withLang('/rules');
+    $('#back').href = withLang('/play'); $('.brand .mark').href = withLang('/rules');
     $('#lang').textContent = lang === 'en' ? '中文' : 'EN';
     $('#t-names span').textContent = t(D.ui.names); $('#t-people span').textContent = t(D.ui.people); $('#t-bird span').textContent = t(D.ui.bird);
     $('#t-help').setAttribute('aria-label', t(D.ui.help));

@@ -116,6 +116,22 @@
     p.classList.add('split');
   });
 
+  // ── the trailer plays over the cover. The file (37 MB) only starts loading when someone asks for it;
+  // a browser without <dialog> follows the link and opens the video in a new tab ──
+  const trailer = document.getElementById('trailer'), tv = document.getElementById('trailer-video'), tl = document.getElementById('trailer-link');
+  if (trailer && tv && tl && typeof trailer.showModal === 'function') {
+    tl.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      if (!tv.getAttribute('src')) tv.src = tl.getAttribute('href');
+      trailer.showModal();
+      tv.play().catch(() => { /* the viewer presses play */ });
+    });
+    document.getElementById('trailer-x').addEventListener('click', () => trailer.close());
+    trailer.addEventListener('click', e => { if (e.target === trailer) trailer.close(); });   // a click on the dark backdrop
+    trailer.addEventListener('close', () => tv.pause());
+  }
+
   // ── the doors ──
   const pull = document.getElementById('pull-path');
   document.querySelectorAll('.door').forEach(d => {

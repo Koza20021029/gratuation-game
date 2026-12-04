@@ -10,7 +10,7 @@ import eventlet
 eventlet.monkey_patch()
 
 
-from flask import Flask, send_from_directory, request, render_template
+from flask import Flask, send_from_directory, request, render_template, redirect
 from flask_socketio import SocketIO, emit, join_room, leave_room
 import random
 import string
@@ -355,9 +355,26 @@ def record_player_kp(player, month):
     else:
         history.append({'month': month, 'kp': player['kp']})
 
+# The site opens on the cover page (the same page as /rules); the game's lobby is at /play.
+# A join link or QR code made before 12.04 reads /?room=K7QM: it still goes straight to the lobby.
+def _with_query(path):
+    q = request.query_string.decode('latin-1')
+    return path + ('?' + q if q else '')
+
 @app.route('/')
 def index():
+    if request.args.get('room'):
+        return redirect(_with_query('/play'), 302)
+    return send_from_directory('static/rules', 'index.html')
+
+@app.route('/play')
+def play():
     return render_template('index.html')
+
+# the lobby's own files are addressed relative to /play, so /play/ would break them: send it to /play
+@app.route('/play/')
+def play_slash():
+    return redirect(_with_query('/play'), 301)
 
 # A tiny address for an uptime monitor to call. The free host puts the game to sleep after 15 quiet minutes
 # and takes most of a minute to wake; a call here every 10 minutes keeps it up without drawing the whole page.

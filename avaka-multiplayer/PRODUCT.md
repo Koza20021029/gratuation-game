@@ -23,7 +23,7 @@ The only game built from field research on Avaka fibre processing in Lanyu: its 
 
 ## Operating Context
 
-- Live at https://avaka.onrender.com (Render free tier; Flask + Socket.IO). The rules site moves into the same site at `/rules`.
+- Live at https://avaka.onrender.com (Render free tier; Flask + Socket.IO). The rules site moves into the same site at `/rules`. Since 2026-12-04 the site opens on the rules cover page; the game's lobby is at `/play`.
 - School networks and school devices (Chromebooks, tablets, phones); first load must be light.
 - Bilingual 中文 / English; the game stores the language in `localStorage` key `avaka_lang`, theme in `avaka_lobby_theme`.
 

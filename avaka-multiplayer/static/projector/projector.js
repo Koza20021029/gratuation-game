@@ -44,7 +44,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const canGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
   const nm = n => (typeof avakaName === 'function' ? avakaName(n, lang) : n);
-  const joinLink = c => location.origin + '/?room=' + encodeURIComponent(c);
+  const joinLink = c => location.origin + '/play?room=' + encodeURIComponent(c);
 
   let state = null, phase = '', isle = null, isleReady = false, lastMonth = 0, endDrawn = false;
   const socket = io({ transports: ['websocket', 'polling'] });

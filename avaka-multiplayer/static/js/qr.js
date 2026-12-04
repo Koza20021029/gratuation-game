@@ -3,7 +3,7 @@
  * page has nothing to fetch from elsewhere. Follows ISO/IEC 18004; the structure is the one in Project Nayuki's
  * reference implementation.
  *
- *   AvakaQR.svg('https://…/?room=K7QM', { dark: '#0c1610', light: '#efe6cf' })  → an <svg> string
+ *   AvakaQR.svg('https://…/play?room=K7QM', { dark: '#0c1610', light: '#efe6cf' })  → an <svg> string
  *   AvakaQR.matrix(text)                                                         → rows of true/false
  */
 (function () {

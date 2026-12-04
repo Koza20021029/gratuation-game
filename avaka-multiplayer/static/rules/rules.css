@@ -389,7 +389,7 @@ body.cover { overflow: hidden; height: 100vh; height: 100dvh; background: var(--
 .door.go:hover::after { background: #0c1610; }
 :root[data-theme=light] .door.go { color: #f4eedd; } :root[data-theme=light] .door.go > span { color: rgba(244, 238, 221, 0.82); } :root[data-theme=light] .door.go::after { border-color: #f4eedd; }
 .cover-hint { margin-top: 1.4rem; font-size: 0.82rem; color: var(--fibre-mute); letter-spacing: 0.08em; animation: fade 1s var(--ease) 2.4s both; }
-:root[data-seen] .cover-title .ch, :root[data-seen] .cover-sub, :root[data-seen] .cover-q, :root[data-seen] .cover-lede, :root[data-seen] .doors, :root[data-seen] .cover-hint { animation-duration: 0.6s; animation-delay: 0s; }
+:root[data-seen] .cover-title .ch, :root[data-seen] .cover-sub, :root[data-seen] .cover-q, :root[data-seen] .cover-lede, :root[data-seen] .cover-trailer, :root[data-seen] .doors, :root[data-seen] .cover-hint { animation-duration: 0.6s; animation-delay: 0s; }
 :root[data-seen] .cover-cord path { animation-delay: 0s; animation-duration: 0.9s; }
 /* leaving: a cord is drawn from the door you chose across the screen */
 .pull { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; overflow: visible; }
@@ -517,3 +517,33 @@ body.cover::before { z-index: 1; }
 .cover-teacher a::after { content: ' ↗'; }
 .cover-teacher a:hover { color: var(--fibre); }
 @media (prefers-reduced-motion: reduce) { .cover-teacher { animation: none; } }
+
+/* ── the trailer: a quiet way in above the doors, played over the cover ── */
+.cover-trailer { margin: 1.3rem 0 0; animation: fade 1s var(--ease) 1.75s both; }
+.cover-trailer a { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.45rem 1.1rem 0.45rem 0.6rem; border: 1px solid color-mix(in srgb, var(--rope) 55%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--night-2) 70%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--fibre); text-decoration: none; font-size: 0.95rem; transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease); }
+.cover-trailer svg { width: 1.9rem; height: 1.9rem; padding: 0.42rem; border-radius: 50%; background: var(--rope); fill: var(--night); flex: none; }
+.cover-trailer small { color: var(--fibre-mute); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.cover-trailer a:hover, .cover-trailer a:focus-visible { border-color: var(--rope); background: color-mix(in srgb, var(--night-2) 92%, transparent); }
+.cover-trailer + .doors { margin-top: 1.3rem; }
+@media (prefers-reduced-motion: reduce) { .cover-trailer { animation: none; } }
+.trailer { width: min(96vw, 1100px); max-width: none; max-height: 96vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--night); color: var(--fibre); overflow: hidden; }
+.trailer::backdrop { background: rgba(5, 10, 7, 0.86); }
+.trailer-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.9rem 0.7rem 1.1rem; border-bottom: 1px solid var(--line); }
+.trailer-bar p { margin: 0; font-family: var(--serif-tc); font-size: 1rem; line-height: 1.4; }
+.trailer-x { all: unset; cursor: pointer; padding: 0.45rem 0.9rem; min-height: 28px; border: 1px solid var(--line); border-radius: 8px; color: var(--fibre); font-size: 0.9rem; }
+.trailer-x:hover, .trailer-x:focus-visible { border-color: var(--fibre); }
+.trailer video { display: block; width: 100%; max-height: calc(96vh - 3.4rem); background: #000; }
+/* a laptop browser is often only 650–800px tall: the cover tightens so the doors and the hint stay on screen,
+   and if the words still do not fit, the page scrolls rather than cutting them off */
+@media (min-width: 721px) and (max-height: 860px) {
+  body.cover { overflow-y: auto; }
+  .cover-main { height: auto; min-height: 100%; padding-top: 4rem; padding-bottom: 1.2rem; }
+  .cover-title { font-size: clamp(4.4rem, min(15vw, 15vh), 9.5rem); }
+  .cover-sub { margin-top: 0.6rem; }
+  .cover-cord { margin-top: 0.7rem; }
+  .cover-q { margin-top: 0.8rem; }
+  .cover-lede { margin-top: 0.5rem; }
+  .cover-trailer, .cover-trailer + .doors { margin-top: 1rem; }
+  .cover-teacher { margin-top: 0.8rem; }
+  .cover-hint { margin-top: 0.8rem; }
+}

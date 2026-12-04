@@ -15,7 +15,7 @@
   });
 
   // links to the island and the game open in this same tab and carry the language along
-  const doors = () => document.querySelectorAll('a[href^="/island"], a[href="/"], a[href^="/?"]').forEach(a => {
+  const doors = () => document.querySelectorAll('a[href^="/island"], a[href="/"], a[href^="/?"], a[href="/play"], a[href^="/play?"]').forEach(a => {
     const u = new URL(a.getAttribute('href'), location.origin);
     if (root.dataset.lang === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang');
     a.setAttribute('href', u.pathname + u.search);

@@ -11,7 +11,7 @@ description: 改《Avaka：島嶼的維度》的畫面、3D 島頁、互動或�
 
 - 預覽工具從 `.claude/launch.json` 啟動時讀不到 Desktop 底下的檔案（`Operation not permitted`）。改用 Bash 背景啟動，再用瀏覽器開網址：
   `cd avaka-multiplayer && PYTHONUNBUFFERED=1 PORT=5055 ./.venv/bin/python server.py`
-- 頁面：`/`（大廳與遊戲）、`/island`（3D 島）、`/rules/`、`/rules/player.html`、`/rules/class.html`。
+- 頁面：`/`（封面頁，同 `/rules`）、`/play`（大廳與遊戲，2026-12-04 起）、`/island`（3D 島）、`/rules/`、`/rules/player.html`、`/rules/class.html`。
 - 島頁網址參數：`?month=1..12`、`?focus=<地點 id>`、`?story=1..5`、`?view=era`、`?quality=low|medium|high`、`?lang=zh|en`。
 - 島頁除錯入口 `window.avakaIsland`：`select(id)`、`setMonth(n)`、`overview()`、`openStory(i)`、`setEra('past')`、`drawOnce()`（回傳這一幀的 calls／triangles）、`perf`（目前 fps 與降級層級）、`quality`。
 - 進遊戲最快的方法：大廳填名字、選角色、「自己開一間新的」→ 確認角色 → 「開始這一年」。一個人就能開局。

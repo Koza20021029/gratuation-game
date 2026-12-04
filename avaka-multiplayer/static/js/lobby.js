@@ -593,9 +593,9 @@ const LOBBY_HTML = `
       rg.strokeStyle = m.tone[theme === 'light' ? 1 : 0]; rg.lineWidth = 2.6 + joined * 1.2; rg.lineCap = 'round'; rg.stroke();
     });
   }
-  // The join link: /?room=K7QM opens this lobby with the code already filled in. The waiting room shows it as a
+  // The join link: /play?room=K7QM opens this lobby with the code already filled in. The waiting room shows it as a
   // QR code (js/qr.js) for phones, and links to the classroom projector view of the same room.
-  const joinLink = code => location.origin + '/?room=' + encodeURIComponent(code);
+  const joinLink = code => location.origin + '/play?room=' + encodeURIComponent(code);
   const localHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   function share(code) {
     const link = joinLink(code);
