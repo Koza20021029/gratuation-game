@@ -517,6 +517,9 @@ body.cover::before { z-index: 1; }
 .cover-teacher a::after { content: ' ↗'; }
 .cover-teacher a:hover { color: var(--fibre); }
 @media (prefers-reduced-motion: reduce) { .cover-teacher { animation: none; } }
+.cover-fund { margin: 1.6rem auto 0; max-width: 34rem; font-size: 0.74rem; line-height: 1.6; color: var(--fibre-mute); letter-spacing: 0.04em; animation: fade 1s var(--ease) 2.4s both; }
+:root[data-seen] .cover-fund { animation-duration: 0.6s; animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .cover-fund { animation: none; } }
 
 /* ── the trailer: a quiet way in above the doors, played over the cover ── */
 .cover-trailer { margin: 1.3rem 0 0; animation: fade 1s var(--ease) 1.75s both; }
