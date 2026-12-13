@@ -825,6 +825,18 @@ function translateLog(logText) {
         
     // Replace typical action sentences
     const patterns = [
+        { regex: /(.+) 斷線了（(\d+) 分鐘內可重連）/, replace: '$1 disconnected (can rejoin within $2 min)' },
+        { regex: /🔄 (.+) 成功重連！進度已恢復。/, replace: '🔄 $1 reconnected! Progress restored.' },
+        { regex: /(.+) 重新連線了/, replace: '$1 reconnected' },
+        { regex: /(.+) 完成了 ②懸掛摩擦軟化 \(消耗 1 份材料\)/, replace: '$1 completed ② Hang & Rub Soften (used 1 material)' },
+        { regex: /(.+) 完成了 ③劃痕撕絲 \(消耗 1 份材料\)/, replace: '$1 completed ③ Score & Strip Fiber (used 1 material)' },
+        { regex: /(.+) 完成了 ④脫水曝曬乾燥 \(消耗 1 份材料\)/, replace: '$1 completed ④ Dry & Dewater (used 1 material)' },
+        { regex: /(.+) 完成了 ⑤理線撚繩 oviden \(消耗 1 份材料\)/, replace: '$1 completed ⑤ Twine Rope oviden (used 1 material)' },
+        { regex: /🔬 (.+) 成功對傳統工藝進行「科學轉譯」！解鎖工藝數據，獲得 \+(\d+) 分與 (\d+) 份材料！/, replace: '🔬 $1 succeeded at "Scientific Translation"! Craft data unlocked: +$2 points and $3 materials!' },
+        { regex: /🔬 (.+) 嘗試對工藝進行「科學轉譯」，但實驗數據不足未果\.\.\./, replace: '🔬 $1 tried "Scientific Translation", but the data fell short...' },
+        { regex: /🛡️ 梅雨腐蝕：(.+) 的材料已完成脫水乾燥，安然度過梅雨！/, replace: '🛡️ Plum Rain: $1\'s materials were already dried, so they came through the rain safely!' },
+        { regex: /⚡ (.+) 體力恢復，增加 (\d+) AP \(現有: (\d+)\/(\d+) AP\)/, replace: '⚡ $1 recovers $2 AP (now $3/$4 AP)' },
+        { regex: /飛魚禁令：為避免觸犯禁忌，(.+) 已自動退出Mountain Forest，回到Beach Workshop。/, replace: 'Flying-fish ban: out of respect for the taboo, $1 left the Mountain Forest and went back to the Beach Workshop.' },
         { regex: /(.+) 加入了房間，扮演 (.+)/, replace: '$1 joined the room as $2' },
         { regex: /(.+) 斷線了/, replace: '$1 disconnected' },
         { regex: /(.+) 離開了房間/, replace: '$1 left the room' },
@@ -2095,7 +2107,11 @@ const SERVER_MSG_EN = {
     '飛魚禁令：這個月禁止在山林工作！': 'Flying-fish ban: no work in the forest this month.',
     '飛魚禁令：部落灘頭已舉行招魚祭，整個月門戶關閉。為了尊重魚靈，所有男人禁止在山林工作！': 'Flying-fish ban: the fish-calling rite has been held. Out of respect for the fish spirits, no work in the forest this month.',
     '飛魚禁令：部落灘頭已舉行招魚祭，為了尊重魚靈，整個月份禁止進入山林！': 'Flying-fish ban: the fish-calling rite has been held. Out of respect for the fish spirits, nobody enters the forest this month.',
-    '飛魚終食祭：全部落都在參與祭儀，這個月無法在商店完工。': 'Last flying-fish meal: the whole village is at the rite, so the store cannot finish boats this month.'
+    '飛魚終食祭：全部落都在參與祭儀，這個月無法在商店完工。': 'Last flying-fish meal: the whole village is at the rite, so the store cannot finish boats this month.',
+    '房間已經不存在了': 'That room no longer exists.',
+    '找不到你在這個房間的紀錄': 'You are not on record in this room.',
+    '離開太久，無法回到原本的遊戲': 'You were away too long to return to the game.',
+    '無法回到原本的遊戲': 'You cannot return to the game.'
 };
 const SERVER_MSG_EN_PATTERNS = [
     [/^這個房間已經有 (\d+) 個人了.*$/, 'This room already has $1 players (the island can only show $1). Please open another room.'],
@@ -4079,7 +4095,7 @@ function b4Modal(id, innerHtml) {
     }
     modal.innerHTML = `<div class="dlg" role="dialog" aria-modal="true">${innerHtml}</div>`;
     // the keyboard goes where the card asks for it: the hands-on pad (space bar), else the first choice
-    requestAnimationFrame(() => { const f = modal.querySelector('#mg-pad, .dlg-opt, .dlg-go'); if (f) f.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { const f = modal.querySelector('#mg-pad, .dlg-opt:not(:disabled), .dlg-go'); if (f) f.focus({ preventScroll: true }); });
     return modal;
 }
 function b4Close(id) {
@@ -4132,6 +4148,7 @@ function renderPrompts(state) {
     if (eventKey && eventKey !== promptState.eventKey) showEventCard(me.event.id);
     if (!eventKey) b4Close('event-choice-modal');
     promptState.eventKey = eventKey;
+    if (eventKey) markEventOpts(me, state);
 
     // mini-game
     if (me.minigame && me.minigame.seq !== promptState.mgSeq) {
@@ -4171,6 +4188,29 @@ function showQuizResult(result) {
         ${body}
         <button type="button" id="quiz-close" class="dlg-go">${qt.close}</button>`);
     modal.querySelector('#quiz-close').addEventListener('click', () => b4Close('quiz-modal'));
+}
+
+// What each event option costs (the same numbers as EVENTS in server.py). An option the player cannot pay for
+// right now is greyed out with the reason, instead of being refused after the click; it lights up again as soon
+// as they can (more AP, a material in hand).
+const EVENT_NEEDS = { m2: { a: { ap: 2 } }, m3: { a: { ap: 2 } }, m6: { a: { material: 1 } }, m8: { a: { ap: 1 } }, m10: { a: { ap: 2 }, b: { ap: 1 } }, m11: { a: { ap: 1 } } };
+const EVENT_WHY = { zh: { ap: 'AP 不夠', material: '手上沒有材料', alone: '現在沒有其他人可以分享' }, en: { ap: 'Not enough AP', material: 'No material in hand', alone: 'Nobody else to share with' } };
+function markEventOpts(me, state) {
+    const modal = document.getElementById('event-choice-modal');
+    if (!modal || !me.event) return;
+    const why = EVENT_WHY[currentLang] || EVENT_WHY.zh, needs = EVENT_NEEDS[me.event.id] || {};
+    modal.querySelectorAll('.event-opt').forEach(btn => {
+        const need = needs[btn.dataset.choice] || {};
+        let reason = '';
+        if (need.ap && me.ap < need.ap) reason = why.ap;
+        else if (need.material && me.materials < need.material) reason = why.material;
+        else if (need.material && Object.keys(state.players).length < 2) reason = why.alone;
+        btn.disabled = !!reason;
+        btn.setAttribute('aria-disabled', reason ? 'true' : 'false');
+        let note = btn.querySelector('.why');
+        if (reason) { if (!note) { note = document.createElement('em'); note.className = 'why'; btn.append(note); } note.textContent = reason; }
+        else if (note) note.remove();
+    });
 }
 
 function showEventCard(eventId) {

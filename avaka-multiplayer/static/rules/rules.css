@@ -183,6 +183,8 @@ button { font: inherit; color: inherit; }
 .tbl tbody th { font-weight: 700; white-space: nowrap; }
 .tbl td:not(:last-child) { white-space: nowrap; }
 .tbl td[lang="zh-Hant"]:nth-child(2):nth-last-child(2) { white-space: normal; }
+/* the last Chinese column holds the long cell: it wraps so the table fits the page instead of scrolling sideways */
+.tbl td[lang="zh-Hant"]:nth-last-child(2) { white-space: normal; min-width: 11em; }
 /* on a phone the role and path tables fit the screen: headers and the Chinese text column wrap, padding tightens */
 @media (max-width: 600px) {
   .tbl th, .tbl td { padding: 0.55rem 0.45rem; }
