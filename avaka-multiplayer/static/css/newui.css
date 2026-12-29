@@ -7,17 +7,19 @@ body.newui #lobby { visibility: hidden; overflow: clip; }   /* clip: its hidden 
 body.newui #game { visibility: hidden; }
 body.game2-on { overflow: hidden; }
 body.lobby2-on #lang-btn, body.game2-on #lang-btn,
-body.lobby2-on #music-btn, body.game2-on #music-btn,
-body.lobby2-on #cursor-dot, body.game2-on #cursor-dot,
-body.lobby2-on #cursor-halo, body.game2-on #cursor-halo,
-body.lobby2-on #cursor-leaf, body.game2-on #cursor-leaf,
-body.lobby2-on .cursor-ripple, body.game2-on .cursor-ripple { display: none !important; }
+body.lobby2-on #music-btn, body.game2-on #music-btn { display: none !important; }
 
-/* With the custom cursor put away, anything that opens over the lobby (the rules, a toast) needs the
-   ordinary pointer back; the page otherwise hides it everywhere. */
-body.lobby2-on, body.lobby2-on *, body.game2-on, body.game2-on * { cursor: auto !important; }
-body.lobby2-on a, body.lobby2-on button, body.lobby2-on [role=button], body.lobby2-on summary, body.lobby2-on label[for] { cursor: pointer !important; }
-body.game2-on a, body.game2-on button, body.game2-on [role=button], body.game2-on summary, body.game2-on label[for] { cursor: pointer !important; }
+/* The old dewdrop cursor is retired on every screen of the new look, the avatar creator included:
+   there it was a 9px amber dot that vanished against the skin tones. */
+body.newui #cursor-dot, body.newui #cursor-halo, body.newui #cursor-leaf, body.newui .cursor-ripple { display: none !important; }
+
+/* With the custom cursor put away, everything needs the ordinary pointer back;
+   the old stylesheet otherwise hides it everywhere. */
+body.newui, body.newui * { cursor: auto !important; }
+body.newui a, body.newui button, body.newui [role=button], body.newui summary, body.newui label[for] { cursor: pointer !important; }
+body.newui #avatar-confirm-btn:disabled { cursor: progress !important; }
+body.newui #avatar-canvas { cursor: grab !important; }
+body.newui #avatar-canvas:active { cursor: grabbing !important; }
 
 /* ── Avatar creator: the same plant-and-fibre world as the lobby ── */
 body.newui #avatar-screen.active {
