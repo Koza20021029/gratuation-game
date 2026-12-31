@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avaka 田野手冊 線上版</title>
+<meta name="claude:search" content="Avaka 田野手冊的線上翻頁電子書，共 32 頁。可左右翻頁、拖動頁碼條跳頁，電腦上以跨頁呈現、手機上單頁呈現。深綠底色配米白紙張，像一本攤開的雜誌。">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16261d;--bar:#0f1b14;--ink:#efe7d4;--mute:#a9b3a3;--gold:#c9a45c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Serif TC",serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bar)}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.02em}
+header h1 span{color:var(--gold)}
+header a.home{color:var(--gold);font-size:13px;text-decoration:none;border:1px solid #3c5446;border-radius:99px;padding:10px 14px;white-space:nowrap}
+header small{color:var(--mute);font-size:13px;margin-inline-start:auto}
+#view{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}
+.sheet{flex:0 0 100%;scroll-snap-align:center;display:flex;justify-content:center;align-items:center;padding:16px}
+.sheet img{display:block;height:auto;width:auto;max-width:100%;max-height:calc(100dvh - 160px);background:#efe9dc;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.sheet.two img{max-width:50%}
+.sheet.two img:first-child{box-shadow:-6px 10px 30px rgba(0,0,0,.45);background:linear-gradient(90deg,#efe9dc 90%,#d8d0bf)}
+footer{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bar)}
+button{font:inherit;font-size:22px;width:44px;height:44px;border-radius:50%;border:1px solid #3c5446;background:transparent;color:var(--ink);cursor:pointer;flex:none}
+button:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]{flex:1;accent-color:var(--gold);height:44px}
+@media(max-width:600px){header a.home{color:var(--gold);font-size:13px;text-decoration:none;border:1px solid #3c5446;border-radius:99px;padding:10px 14px;white-space:nowrap}
+header small{display:none}}
+#num{font-size:14px;color:var(--mute);min-width:6.5em;text-align:center;flex:none}
+@media(prefers-reduced-motion:reduce){#view{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><h1><span>Avaka</span> 田野手冊</h1><small>陳禹翰｜北科大文發系畢業專題</small><a class="home" href="/">回 Avaka 首頁</a></header>
+<main id="view" aria-label="手冊頁面"></main>
+<footer>
+<button id="prev" aria-label="上一頁">‹</button>
+<input id="slider" type="range" min="1" max="32" value="1" aria-label="跳到第幾頁">
+<span id="num">1 / 32</span>
+<button id="next" aria-label="下一頁">›</button>
+</footer>
+<script>
+{
+const N=32,view=document.getElementById('view'),slider=document.getElementById('slider'),num=document.getElementById('num');
+const src=i=>`/handbook/p/${String(i).padStart(2,'0')}.jpg`;
+let groups=[];
+function build(){
+  const keep=current();
+  const wide=view.clientWidth>view.clientHeight*1.15;
+  groups=[];
+  if(wide){groups.push([1]);for(let i=2;i<N;i+=2)groups.push(i+1<N?[i,i+1]:[i]);groups.push([N]);}
+  else for(let i=1;i<=N;i++)groups.push([i]);
+  view.innerHTML=groups.map((g,k)=>`<section class="sheet${g.length>1?' two':''}">${g.map(p=>`<img src="${src(p)}" alt="第 ${p} 頁" loading="${k<3?'eager':'lazy'}" decoding="async">`).join('')}</section>`).join('');
+  go(keep,false);
+}
+function idx(){return Math.round(view.scrollLeft/view.clientWidth)}
+function current(){const g=groups[idx()];return g?g[0]:1}
+function go(page,smooth=true){
+  const k=Math.max(0,groups.findIndex(g=>g.includes(page)));
+  view.children[k]?.scrollIntoView({behavior:smooth?'smooth':'auto',inline:'center',block:'nearest'});
+  label(k);
+}
+function label(k){const g=groups[k];if(!g)return;num.textContent=(g.length>1?`${g[0]}–${g[1]}`:g[0])+` / ${N}`;slider.value=g[0];}
+function step(d){const k=Math.min(groups.length-1,Math.max(0,idx()+d));view.children[k].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+slider.oninput=()=>go(+slider.value,false);
+view.addEventListener('scroll',()=>label(idx()),{passive:true});
+addEventListener('keydown',e=>{if(e.target===slider)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+let t;const ro=new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)});ro.observe(view);
+build();
+}
+</script>
+</body>
+</html>

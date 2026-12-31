@@ -71,6 +71,14 @@ def clean_avatar(avatar):
            'traits': [t for t in (clean_text(x, 24) for x in (avatar.get('traits') or [])[:6] if isinstance(x, str)) if t]}
     return out if out['image'] or out['traits'] else None
 
+def as_dict(data):
+    """What a browser sends should be an object; anything else (nothing, a string, a list) is treated as empty."""
+    return data if isinstance(data, dict) else {}
+
+def token_matches(stored, token):
+    """A seat goes back only to the browser that holds its private token (players from before tokens have none)."""
+    return stored is None or (token is not None and stored == token)
+
 def humans(state):
     return [p for p in state['players'].values() if not p.get('bot')]
 
@@ -394,6 +402,12 @@ def rules_index():
 def island_index():
     return send_from_directory('static/island', 'index.html')
 
+# the field handbook as an online flip book: a standalone page, its 32 page images in static/handbook/p/
+@app.route('/handbook')
+@app.route('/handbook/')
+def handbook_index():
+    return send_from_directory('static/handbook', 'index.html')
+
 # gzip the island page's text files (three.js alone is 670 KB raw, about 170 KB gzipped);
 # limited to /island and its three.js copy so the game's own responses are untouched
 _island_gzip_cache = {}
@@ -453,7 +467,8 @@ def handle_connect():
 watchers = {}  # sid -> room_code
 
 @socketio.on('watch_room')
-def handle_watch_room(data):
+def handle_watch_room(data=None):
+    data = as_dict(data)
     room_code = ((data or {}).get('room_code') or '').strip().upper()
     sid = request.sid
     with state_lock:
@@ -479,7 +494,8 @@ def handle_get_state():
             emit('state_update', rooms[room_code])
 
 @socketio.on('chat_message')
-def handle_chat(data):
+def handle_chat(data=None):
+    data = as_dict(data)
     room_code = player_rooms.get(request.sid)
     if room_code in rooms and request.sid in rooms[room_code]['players']:
         player_name = rooms[room_code]['players'][request.sid]['name']
@@ -526,7 +542,8 @@ def handle_disconnect():
         player_tokens.pop(sid, None)
 
 @socketio.on('create_room')
-def handle_create_room(data):
+def handle_create_room(data=None):
+    data = as_dict(data)
     name = clean_text(data.get('name'), 16)
     role = data.get('role')
     if role not in ROLES: return
@@ -535,6 +552,7 @@ def handle_create_room(data):
         return
     
     with state_lock:
+        _leave_current_room(request.sid)
         purge_stale_rooms()
         room_code = generate_room_code()
         rooms[room_code] = create_initial_state(room_code)
@@ -542,7 +560,8 @@ def handle_create_room(data):
         _join_player_to_room(request.sid, name, role, room_code, clean_avatar(data.get('avatar')))
 
 @socketio.on('rejoin_game')
-def handle_rejoin(data):
+def handle_rejoin(data=None):
+    data = as_dict(data)
     """Bring a player back after a dropped connection, a page refresh or a sleeping device."""
     old_id = data.get('old_id')
     token = data.get('token')
@@ -563,7 +582,8 @@ def handle_rejoin(data):
 
         # Case 1: the old connection has not been cleaned up yet (fast reconnect / second tab taking over)
         live = None
-        if old_id and old_id != new_id and old_id in state['players']:
+        if old_id and old_id != new_id and old_id in state['players'] \
+                and token_matches(player_tokens.get(old_id), token):
             live = old_id
         elif token:
             live = next((sid for sid in state['players']
@@ -581,7 +601,8 @@ def handle_rejoin(data):
 
         # Case 2: the player dropped out and is still within the grace period
         key = None
-        if old_id and (room_code, old_id) in disconnected_players:
+        if old_id and (room_code, old_id) in disconnected_players \
+                and token_matches(disconnected_players[(room_code, old_id)].get('token'), token):
             key = (room_code, old_id)
         elif token:
             key = next((k for k, e in disconnected_players.items()
@@ -598,7 +619,8 @@ def handle_rejoin(data):
         emit('rejoin_failed', {'msg': '找不到你在這個房間的紀錄'})
 
 @socketio.on('join_game')
-def handle_join(data):
+def handle_join(data=None):
+    data = as_dict(data)
     name = clean_text(data.get('name'), 16)
     role = data.get('role')
     room_code = str(data.get('room_code') or '').upper()
@@ -606,6 +628,9 @@ def handle_join(data):
     with state_lock:
         if room_code not in rooms:
             emit('error', {'msg': '找不到該房間序號，請確認代碼是否正確'})
+            return
+        if request.sid in rooms[room_code]['players']:   # already in: a repeated join just gets the room again
+            emit('state_update', rooms[room_code])
             return
             
         if rooms[room_code]['started']:
@@ -619,8 +644,25 @@ def handle_join(data):
         if not name:
             emit('error', {'msg': '名字不能是空的（也不能只有符號）'})
             return
+        _leave_current_room(request.sid, keep=room_code)
         player_tokens[request.sid] = data.get('token')
         _join_player_to_room(request.sid, name, role, room_code, clean_avatar(data.get('avatar')))
+
+def _leave_current_room(sid, keep=None):
+    """Called (inside state_lock) before a browser creates or joins a room: if it is still seated in another
+    room, it is taken out of that one first, so no empty room is left behind holding a seat nobody uses."""
+    old = player_rooms.get(sid)
+    if not old or old == keep: return
+    state = rooms.get(old)
+    player_rooms.pop(sid, None)
+    leave_room(old)
+    if not state or sid not in state['players']: return
+    p_name = state['players'].pop(sid)['name']
+    add_log(old, f"{p_name} 離開了房間")
+    if not humans(state) and not has_waiting_players(old):
+        drop_room(old)
+    elif humans(state):
+        socketio.emit('state_update', dict(state), to=old)
 
 def _join_player_to_room(sid, name, role, room_code, avatar=None):
     # join_room must be called outside the lock since it uses socketio internals
@@ -708,6 +750,8 @@ def handle_start():
         room_code = player_rooms[sid]
         state = rooms.get(room_code)
         if not state or len(state['players']) < 1: return
+        # a second press, a late click or a stale screen must not send a running (or finished) year back to month 1
+        if state['started'] or state['month'] > 12: return
         
         state['started'] = True
         state['month'] = 1
@@ -753,8 +797,8 @@ def get_player(sid):
     return None, None, None
 
 @socketio.on('action')
-def handle_action(data):
-    run_action(request.sid, data, emit)
+def handle_action(data=None):
+    run_action(request.sid, as_dict(data), emit)
 
 def run_action(sid, data, emit=lambda *a, **k: None):
     """Do one action for the player `sid` under the room's rules. A refusal is sent with `emit` (the
@@ -1505,7 +1549,8 @@ BOT_REST = 0.3         # the share of months in which a bot does not move its ow
 FOREST, SHORE = '山林', '灘頭工作室'
 
 @socketio.on('add_bot')
-def handle_add_bot(data):
+def handle_add_bot(data=None):
+    data = as_dict(data)
     role = (data or {}).get('role')
     if role not in ROLES: return
     with state_lock:
@@ -1527,7 +1572,8 @@ def handle_add_bot(data):
         socketio.emit('state_update', state, to=room_code)
 
 @socketio.on('remove_bot')
-def handle_remove_bot(data):
+def handle_remove_bot(data=None):
+    data = as_dict(data)
     bid = (data or {}).get('id')
     with state_lock:
         room_code = player_rooms.get(request.sid)
